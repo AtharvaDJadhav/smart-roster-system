@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Datastraw — Workforce Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Initial Page Preloader (3-Bar Waveform Pulse) -->
+    <div
+      id="sitePreloader"
+      class="site-preloader"
+      role="status"
+      aria-label="Loading Datastraw"
+    >
+      <div class="preloader-bars" aria-hidden="true">
+        <span class="eq-bar eq-bar--left"></span>
+        <span class="eq-bar eq-bar--center"></span>
+        <span class="eq-bar eq-bar--right"></span>
+      </div>
+    </div>
+
+    <!-- Reusable Page / View Transition Curtain (3-Bar Waveform Pulse) -->
+    <div id="pageTransition" class="page-transition" aria-hidden="true">
+      <div class="preloader-bars">
+        <span class="eq-bar eq-bar--left"></span>
+        <span class="eq-bar eq-bar--center"></span>
+        <span class="eq-bar eq-bar--right"></span>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <a
+        href="#"
+        id="brandHomeLink"
+        class="brand-mark"
+        aria-label="Datastraw Home"
+      >
+        <img src="logo.png" alt="Datastraw" class="brand-logo-img" />
+      </a>
+
+      <div class="header-right">
+        <span id="adminBadge" class="admin-pill hidden"></span>
+        <button type="button" id="openAuthBtn" class="admin-link">
+          Admin <span>↗</span>
+        </button>
+
+        <!-- Three-line animated hamburger button -->
+        <button
+          type="button"
+          id="hamburgerBtn"
+          class="hamburger-btn"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Backdrop + Sliding Navigation Drawer -->
+    <div id="navBackdrop" class="nav-backdrop hidden"></div>
+    <aside id="navDrawer" class="nav-drawer" aria-label="Quick Actions Menu">
+      <div class="nav-drawer-head">
+        <div>
+          <span class="eyebrow">Workspace Menu</span>
+          <strong id="drawerAdminStatus">Guest Session</strong>
+        </div>
+        <button
+          type="button"
+          id="closeNavBtn"
+          class="icon-close"
+          aria-label="Close menu"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="nav-drawer-items">
+        <button type="button" id="headerBrowseBtn" class="nav-item-btn">
+          <span>Browse</span>
+          <small>Open 5-view roster explorer</small>
+        </button>
+
+        <button type="button" id="newChatBtn" class="nav-item-btn">
+          <span>+ New Chat</span>
+          <small>Reset thread &amp; return to hero</small>
+        </button>
+
+        <button type="button" id="logoutBtn" class="nav-item-btn danger hidden">
+          <span>Logout</span>
+          <small>Sign out of admin session</small>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Primary Stage (Morphs from Hero Landing to Full Chat Workspace) -->
+    <main class="stage">
+      <div class="workspace-shell">
+        <!-- Landing Hero Header (Hidden once chat starts) -->
+        <div class="hero-intro">
+          <h1 class="hero-title" aria-label="Workforce Management">
+            <span class="hero-word" style="--i: 0">Workforce</span>
+            <span class="hero-word" style="--i: 1">Management</span>
+          </h1>
+        </div>
+
+        <!-- Scrollable Conversation Feed (Appears on first query) -->
+        <div
+          id="chatThread"
+          class="chat-thread hidden"
+          aria-live="polite"
+        ></div>
+
+        <!-- Composer Area (Centered card on landing -> Sticky bottom bar in chat mode) -->
+        <div class="composer-dock">
+          <form id="homeChatForm" class="prompt-card">
+            <textarea
+              id="homeChatInput"
+              rows="2"
+              placeholder='Search the details — ask about brand rules, shifts, conflicts, or say "Generate roster for 2026-12"...'
+            ></textarea>
+            <button
+              type="submit"
+              class="send-circle"
+              title="Send"
+              aria-label="Send"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#111111"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
+              </svg>
+            </button>
+          </form>
+
+          <!-- Quick-Start Chips (Landing only) -->
+          <div class="chip-row landing-only">
+            <button
+              type="button"
+              class="chip"
+              data-prompt="Tell me all the brands and their calendar rules"
+            >
+              All brands &amp; rules
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-prompt="Explain the critical conflicts in 2026-12"
+            >
+              Explain critical conflicts
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-prompt="Who can cover UrbanSip if someone takes leave?"
+            >
+              Backup coverage
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-prompt="Export 2026-12 roster to Excel"
+            >
+              Export Excel (.xlsx)
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-prompt="Export 2026-12 roster to PDF"
+            >
+              Export PDF (.pdf)
+            </button>
+          </div>
+
+          <!-- "—— or ——" Divider + Browse Pill (Landing only) -->
+          <div class="or-divider landing-only">
+            <span>or</span>
+          </div>
+
+          <div class="browse-row landing-only">
+            <button type="button" id="openBrowseBtn" class="browse-pill">
+              Browse
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Manual Explorer ("Browse") Overlay -->
+    <section
+      id="browseDrawer"
+      class="browse-drawer hidden"
+      aria-label="Manual Roster Explorer"
+    >
+      <div class="drawer-inner">
+        <div class="drawer-header">
+          <div>
+            <span class="eyebrow">Manual Roster Explorer</span>
+            <h2>Schedules, Pods &amp; Conflict Audit</h2>
+          </div>
+
+          <div class="drawer-controls">
+            <input
+              type="month"
+              id="monthInput"
+              value="2026-12"
+              aria-label="Roster Month"
+            />
+            <select id="podFilter" aria-label="Filter by Pod">
+              <option value="ALL">All Pods</option>
+            </select>
+            <select id="brandFilter" aria-label="Filter by Brand">
+              <option value="ALL">All Brands</option>
+            </select>
+            <button type="button" id="generateBtn" class="action-pill primary">
+              Generate Roster
+            </button>
+            <button type="button" id="closeBrowseBtn" class="action-pill">
+              ✕ Close
+            </button>
+            <button type="button" id="exportExcelBtn" class="action-pill">
+              Export Excel
+            </button>
+            <button type="button" id="exportCsvBtn" class="action-pill">
+              Export CSV
+            </button>
+            <button type="button" id="exportPdfBtn" class="action-pill">
+              Export PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-box">
+            <span class="kpi-label">Working Shifts</span>
+            <strong id="kpiWorking">0</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Critical Gaps</span>
+            <strong id="kpiCritical" class="text-danger">0</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Warnings</span>
+            <strong id="kpiWarning" class="text-warn">0</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Preference Notes</span>
+            <strong id="kpiPref">0</strong>
+          </div>
+        </div>
+
+        <!-- 5 Operational View Tabs -->
+        <nav class="view-tabs" aria-label="Roster Views">
+          <button type="button" class="tab active" data-view="brand">
+            Brand Schedule
+          </button>
+          <button type="button" class="tab" data-view="employee">
+            Employee View
+          </button>
+          <button type="button" class="tab" data-view="pod">Pod View</button>
+          <button type="button" class="tab" data-view="conflicts">
+            Conflict List
+          </button>
+          <button type="button" class="tab" data-view="master">
+            Master Data &amp; Leave
+          </button>
+        </nav>
+
+        <!-- View Output Container -->
+        <div id="viewContainer" class="view-container"></div>
+      </div>
+    </section>
+
+    <!-- Admin Sign In / Sign Up Modal -->
+    <div id="authModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-top">
+          <h2 id="authTitle">Admin Sign In</h2>
+          <button
+            type="button"
+            id="closeAuthBtn"
+            class="icon-close"
+            aria-label="Close modal"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tabLogin">
+            Sign In
+          </button>
+          <button type="button" class="auth-tab" id="tabSignup">Sign Up</button>
+        </div>
+
+        <form id="authForm" class="auth-form">
+          <input
+            type="text"
+            id="authName"
+            placeholder="Full Name (e.g. Atharva Jadhav)"
+            class="hidden"
+          />
+          <input
+            type="email"
+            id="authEmail"
+            value="admin@roster.local"
+            placeholder="Admin Email"
+            required
+          />
+          <input
+            type="password"
+            id="authPassword"
+            value="admin123"
+            placeholder="Password"
+            required
+          />
+          <button
+            type="submit"
+            id="authSubmitBtn"
+            class="browse-pill full-width"
+          >
+            Sign In
+          </button>
+        </form>
+
+        <p id="authError" class="error-text"></p>
+        <p class="hint-text">
+          Default demo login: <code>admin@roster.local</code> /
+          <code>admin123</code>
+        </p>
+      </div>
+    </div>
+
+    <span id="liveMonthPill" class="floating-date-pill">2026-12</span>
+    <!-- Export Libraries (Excel/CSV via SheetJS + PDF via jsPDF) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
+    <script src="app.js"></script>
+
+    <script src="app.js"></script>
+  </body>
+</html>
